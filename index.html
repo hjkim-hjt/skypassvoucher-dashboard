@@ -19,7 +19,7 @@
 <body class="p-6 text-slate-800">
 
     <!-- Header Section -->
-    <header class="mb-6 flex flex-wrap justify-between items-center bg-sky-100/70 p-6 rounded-xl shadow-sm border border-sky-200">
+    <header class="mb-4 flex flex-wrap justify-between items-center bg-sky-100/70 p-6 rounded-xl shadow-sm border border-sky-200">
         <div>
             <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
                 <span>✈️ SKYPASS 바우처 사용 실적 통합 대시보드</span>
@@ -29,13 +29,33 @@
         <div class="flex items-center gap-3 mt-4 md:mt-0">
             <label for="monthSelect" class="text-sm font-semibold text-slate-700">분석 월 선택(출발일 기준):</label>
             <select id="monthSelect" onchange="renderDashboard()" class="border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 font-bold shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="2026-10" selected>2026년 10월</option>
+                <option value="2026-11" selected>2026년 11월</option>
+                <option value="2026-10">2026년 10월</option>
                 <option value="2026-09">2026년 9월</option>
                 <option value="2026-08">2026년 8월</option>
                 <option value="2026-07">2026년 7월</option>
             </select>
         </div>
     </header>
+
+    <!-- 2026년 11월 1일부 제도 변경 안내 배너 -->
+    <div id="policyNoticeBanner" class="mb-6 bg-blue-50/80 border border-blue-200 rounded-xl p-4 text-xs text-slate-700 shadow-sm">
+        <div class="font-bold text-blue-900 text-sm mb-1.5 flex items-center gap-1.5">
+            <span>📢 2026년 11월 1일(일)부 바우처 사용 범위 확대 및 권종 신설 안내</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white/80 p-2.5 rounded-lg border border-blue-100">
+                <p class="font-bold text-slate-800 mb-1">① 사용 범위(항공사/상품) 확대</p>
+                <p class="text-slate-600">• 기존: 대한항공(KE) PKG 및 Land Only 전용</p>
+                <p class="text-blue-800 font-semibold">• 변경: 대한항공(KE), 아시아나항공(OZ), 진에어(LJ), 에어서울(RS), 에어부산(BX) PKG 및 호캉스</p>
+            </div>
+            <div class="bg-white/80 p-2.5 rounded-lg border border-blue-100">
+                <p class="font-bold text-slate-800 mb-1">② 200만원 고액 권종 신설</p>
+                <p class="text-slate-600">• 기존: 10만원 / 30만원 / 50만원 / 100만원</p>
+                <p class="text-blue-800 font-semibold">• 변경: 10만원 / 30만원 / 50만원 / 100만원 / <span class="bg-blue-100 px-1.5 py-0.5 rounded text-blue-900">200만원 (신설, 20만M)</span></p>
+            </div>
+        </div>
+    </div>
 
     <!-- KPI Metric Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6" id="kpiCards"></div>
@@ -84,6 +104,10 @@
                             <tbody id="voucherBody"></tbody>
                         </table>
                     </div>
+                    <!-- 200만원 권(신설) 사용 내역 주석 -->
+                    <p id="voucherNote" class="text-xs text-blue-800 font-medium mt-2 hidden">
+                        ※ 200만원 권(5건) 사용 내역 : 모두 호캉스 상품에 사용 (KALPAK 일본 2건/미주 2건, 남태평양 1건)
+                    </p>
                 </div>
 
                 <div>
@@ -106,9 +130,17 @@
                 </div>
             </div>
 
+            <!-- 신규 추가: 4) 구분별 × 권종별 사용건수 -->
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-slate-700 mb-2">4) 구분별 × 권종별 사용건수</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full table-custom" id="typeVoucherCrossTable"></table>
+                </div>
+            </div>
+
             <!-- 프로모션 할인표 -->
             <div id="discountSection" class="bg-amber-50/40 p-4 rounded-lg border border-amber-200 hidden">
-                <h3 class="text-sm font-bold text-amber-900 mb-2">4) 💡 프로모션 할인 바우처 세부 현황 (10%/5% 할인)</h3>
+                <h3 class="text-sm font-bold text-amber-900 mb-2">5) 💡 프로모션 할인 바우처 세부 현황 (10%/5% 할인)</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full table-custom bg-white">
                         <thead>
@@ -175,13 +207,41 @@
     </div>
 
     <script>
-        // 2026년 7월 ~ 10월 원천 데이터베이스
+        // 2026년 7월 ~ 11월 원천 데이터베이스
         const monthlyDB = {
+            '2026-11': {
+                has200: true,
+                voucherNote: '※ 200만원 권(5건) 사용 내역 : 모두 호캉스 상품에 사용 (KALPAK 일본 2건/미주 2건, 남태평양 1건)',
+                summary: { curYM: '2026-11', cnt: 200, miles: 13736000, settle: 121663480, rev: 33747744, prevYM: '2026-10', pCnt: 346, pMiles: 22133200, pSettle: 197110150, pRev: 88913952, prevYYM: '2025-11', yCnt: 215, yMiles: 14800000, ySettle: 131000000, yRev: 48500000 },
+                vouchers: [ { name: '10만원 권', cnt: 13 }, { name: '30만원 권', cnt: 41 }, { name: '50만원 권', cnt: 59 }, { name: '100만원 권', cnt: 82 }, { name: '200만원 권 (신설)', cnt: 5 } ],
+                regions: [ { name: '국내', cnt: 107 }, { name: '일본', cnt: 54 }, { name: '유럽', cnt: 10 }, { name: '중국', cnt: 8 }, { name: '미주', cnt: 4 }, { name: '동남아', cnt: 5 }, { name: '남태평양', cnt: 12 }, { name: '크루즈', cnt: 0 } ],
+                crossTab: [ [8, 28, 38, 33, 0], [5, 8, 11, 28, 2], [0, 1, 0, 9, 0], [0, 2, 5, 1, 0], [0, 0, 0, 2, 2], [0, 0, 4, 1, 0], [0, 2, 1, 8, 1], [0, 0, 0, 0, 0] ],
+                typeCrossTab: [
+                    { type: 'HOTEL (호캉스)', counts: [8, 28, 40, 31, 5] },
+                    { type: 'PKG (패키지)', counts: [5, 13, 19, 51, 0] }
+                ],
+                discount: [],
+                pkgHtl: { htl: { cnt: 112, miles: 7172000 }, pkg: { cnt: 88, miles: 6564000 } },
+                pkgHtlRegion: [ { r: '국내', htlC: 102, htlM: 5864000, pkgC: 5, pkgM: 404000 }, { r: '일본', htlC: 2, htlM: 400000, pkgC: 52, pkgM: 3688000 }, { r: '유럽', htlC: 0, htlM: 0, pkgC: 10, pkgM: 932000 }, { r: '중국', htlC: 0, htlM: 0, pkgC: 8, pkgM: 424000 }, { r: '미주', htlC: 2, htlM: 400000, pkgC: 2, pkgM: 200000 }, { r: '동남아', htlC: 5, htlM: 308000, pkgC: 0, pkgM: 0 }, { r: '남태평양', htlC: 1, htlM: 200000, pkgC: 11, pkgM: 916000 }, { r: '크루즈', htlC: 0, htlM: 0, pkgC: 0, pkgM: 0 } ],
+                teams: [
+                    { name: 'NEW-BIZ팀', type: 'HTL/PKG', cnt: 112, miles: 6576000, settle: 58093660, dep: 65580000, rev: 7869600 },
+                    { name: '패키지1팀', type: 'HTL/PKG', cnt: 64, miles: 4612000, settle: 40962620, dep: 109413000, rev: 13129560 },
+                    { name: '패키지2팀', type: 'PKG', cnt: 19, miles: 1696000, settle: 15194900, dep: 99019200, rev: 11882304 },
+                    { name: '칼팍팀', type: 'HTL', cnt: 4, miles: 800000, settle: 6959360, dep: 6400000, rev: 768000 },
+                    { name: '대리점팀', type: 'PKG', cnt: 1, miles: 52000, settle: 452940, dep: 819000, rev: 98280 }
+                ]
+            },
             '2026-10': {
+                has200: false,
+                voucherNote: '',
                 summary: { curYM: '2026-10', cnt: 346, miles: 22133200, settle: 197110150, rev: 88913952, prevYM: '2026-09', pCnt: 330, pMiles: 23635000, pSettle: 211036500, pRev: 138922920, prevYYM: '2025-10', yCnt: 523, yMiles: 37500000, ySettle: 386000000, yRev: 214000000 },
                 vouchers: [ { name: '10만원 권', cnt: 22 }, { name: '30만원 권', cnt: 81 }, { name: '50만원 권', cnt: 102 }, { name: '100만원 권', cnt: 141 } ],
                 regions: [ { name: '국내', cnt: 135 }, { name: '일본', cnt: 101 }, { name: '유럽', cnt: 32 }, { name: '중국', cnt: 37 }, { name: '미주', cnt: 10 }, { name: '동남아', cnt: 31 }, { name: '남태평양', cnt: 0 }, { name: '크루즈', cnt: 0 } ],
                 crossTab: [ [7, 38, 60, 30], [9, 13, 16, 63], [1, 2, 6, 23], [4, 8, 14, 11], [1, 1, 2, 6], [0, 19, 4, 8], [0, 0, 0, 0], [0, 0, 0, 0] ],
+                typeCrossTab: [
+                    { type: 'HOTEL (호캉스)', counts: [7, 56, 56, 30] },
+                    { type: 'PKG (패키지)', counts: [15, 25, 46, 111] }
+                ],
                 discount: [ { name: '10만원 권', m1: '12,000M', m2: '10,800M', norm: 18, disc: 4 }, { name: '30만원 권', m1: '32,000M', m2: '28,800M', norm: 72, disc: 9 }, { name: '50만원 권', m1: '52,000M', m2: '49,400M', norm: 95, disc: 7 }, { name: '100만원 권', m1: '100,000M', m2: '95,000M', norm: 126, disc: 15 } ],
                 pkgHtl: { htl: { cnt: 149, miles: 7755400 }, pkg: { cnt: 197, miles: 14377800 } },
                 pkgHtlRegion: [ { r: '국내', htlC: 127, htlM: 6931200, pkgC: 8, pkgM: 464000 }, { r: '일본', htlC: 0, htlM: 0, pkgC: 101, pkgM: 7619000 }, { r: '유럽', htlC: 0, htlM: 0, pkgC: 32, pkgM: 2673000 }, { r: '중국', htlC: 0, htlM: 0, pkgC: 37, pkgM: 2109800 }, { r: '미주', htlC: 1, htlM: 100000, pkgC: 9, pkgM: 628000 }, { r: '동남아', htlC: 21, htlM: 724200, pkgC: 10, pkgM: 884000 }, { r: '남태평양', htlC: 0, htlM: 0, pkgC: 0, pkgM: 0 }, { r: '크루즈', htlC: 0, htlM: 0, pkgC: 0, pkgM: 0 } ],
@@ -194,10 +254,16 @@
                 ]
             },
             '2026-09': {
+                has200: false,
+                voucherNote: '',
                 summary: { curYM: '2026-09', cnt: 330, miles: 23635000, settle: 211036500, rev: 138922920, prevYM: '2026-08', pCnt: 274, pMiles: 19104000, pSettle: 172453400, pRev: 108214000, prevYYM: '2025-09', yCnt: 240, yMiles: 17210000, ySettle: 152400000, yRev: 98500000 },
                 vouchers: [ { name: '10만원 권', cnt: 17 }, { name: '30만원 권', cnt: 53 }, { name: '50만원 권', cnt: 76 }, { name: '100만원 권', cnt: 184 } ],
                 regions: [ { name: '국내', cnt: 127 }, { name: '일본', cnt: 85 }, { name: '유럽', cnt: 85 }, { name: '중국', cnt: 23 }, { name: '미주', cnt: 5 }, { name: '동남아', cnt: 4 }, { name: '남태평양', cnt: 1 }, { name: '크루즈', cnt: 0 } ],
                 crossTab: [ [11, 38, 57, 21], [4, 7, 8, 66], [0, 5, 6, 74], [2, 2, 3, 16], [0, 1, 1, 3], [0, 0, 1, 3], [0, 0, 0, 1], [0, 0, 0, 0] ],
+                typeCrossTab: [
+                    { type: 'HOTEL (호캉스)', counts: [11, 35, 52, 25] },
+                    { type: 'PKG (패키지)', counts: [6, 18, 24, 159] }
+                ],
                 discount: [ { name: '10만원 권', m1: '12,000M', m2: '10,800M', norm: 7, disc: 10 }, { name: '30만원 권', m1: '32,000M', m2: '28,800M', norm: 23, disc: 30 }, { name: '50만원 권', m1: '52,000M', m2: '49,400M', norm: 36, disc: 40 }, { name: '100만원 권', m1: '100,000M', m2: '95,000M', norm: 103, disc: 81 } ],
                 pkgHtl: { htl: { cnt: 123, miles: 7163000 }, pkg: { cnt: 207, miles: 16472000 } },
                 pkgHtlRegion: [ { r: '국내', htlC: 113, htlM: 6198000, pkgC: 14, pkgM: 934800 }, { r: '일본', htlC: 7, htlM: 680000, pkgC: 78, pkgM: 6601600 }, { r: '중국', htlC: 3, htlM: 285000, pkgC: 20, pkgM: 1654200 }, { r: '유럽', htlC: 0, htlM: 0, pkgC: 85, pkgM: 6667200 }, { r: '미주', htlC: 0, htlM: 0, pkgC: 5, pkgM: 289000 }, { r: '동남아', htlC: 0, htlM: 0, pkgC: 4, pkgM: 225200 }, { r: '남태평양', htlC: 0, htlM: 0, pkgC: 1, pkgM: 100000 }, { r: '크루즈', htlC: 0, htlM: 0, pkgC: 0, pkgM: 0 } ],
@@ -210,10 +276,16 @@
                 ]
             },
             '2026-08': {
+                has200: false,
+                voucherNote: '',
                 summary: { curYM: '2026-08', cnt: 274, miles: 19104000, settle: 172453400, rev: 108214000, prevYM: '2026-07', pCnt: 285, pMiles: 20100000, pSettle: 186300000, pRev: 114000000, prevYYM: '2025-08', yCnt: 250, yMiles: 18000000, ySettle: 160000000, yRev: 102000000 },
                 vouchers: [ { name: '10만원 권', cnt: 20 }, { name: '30만원 권', cnt: 46 }, { name: '50만원 권', cnt: 68 }, { name: '100만원 권', cnt: 140 } ],
                 regions: [ { name: '국내', cnt: 169 }, { name: '일본', cnt: 33 }, { name: '유럽', cnt: 26 }, { name: '중국', cnt: 16 }, { name: '미주', cnt: 12 }, { name: '동남아', cnt: 16 }, { name: '남태평양', cnt: 2 }, { name: '크루즈', cnt: 0 } ],
                 crossTab: [ [15, 30, 48, 76], [3, 8, 10, 12], [0, 4, 5, 17], [1, 2, 3, 10], [0, 1, 1, 10], [1, 1, 1, 13], [0, 0, 0, 2], [0, 0, 0, 0] ],
+                typeCrossTab: [
+                    { type: 'HOTEL (호캉스)', counts: [16, 34, 52, 66] },
+                    { type: 'PKG (패키지)', counts: [4, 12, 16, 74] }
+                ],
                 discount: [ { name: '10만원 권', m1: '12,000M', m2: '10,800M', norm: 12, disc: 8 }, { name: '30만원 권', m1: '32,000M', m2: '28,800M', norm: 26, disc: 20 }, { name: '50만원 권', m1: '52,000M', m2: '49,400M', norm: 40, disc: 28 }, { name: '100만원 권', m1: '100,000M', m2: '95,000M', norm: 90, disc: 50 } ],
                 pkgHtl: { htl: { cnt: 168, miles: 9800000 }, pkg: { cnt: 106, miles: 9304000 } },
                 pkgHtlRegion: [ { r: '국내', htlC: 155, htlM: 9100000, pkgC: 14, pkgM: 800000 }, { r: '일본', htlC: 10, htlM: 500000, pkgC: 23, pkgM: 2100000 }, { r: '중국', htlC: 3, htlM: 200000, pkgC: 13, pkgM: 1200000 }, { r: '유럽', htlC: 0, htlM: 0, pkgC: 26, pkgM: 2600000 }, { r: '미주', htlC: 0, htlM: 0, pkgC: 12, pkgM: 1200000 }, { r: '동남아', htlC: 0, htlM: 0, pkgC: 16, pkgM: 1204000 }, { r: '남태평양', htlC: 0, htlM: 0, pkgC: 2, pkgM: 200000 }, { r: '크루즈', htlC: 0, htlM: 0, pkgC: 0, pkgM: 0 } ],
@@ -226,10 +298,16 @@
                 ]
             },
             '2026-07': { 
+                has200: false,
+                voucherNote: '',
                 summary: { curYM: '2026-07', cnt: 285, miles: 20100000, settle: 186300000, rev: 114000000, prevYM: '2026-06', pCnt: 150, pMiles: 10618000, pSettle: 95796000, pRev: 59481600, prevYYM: '2025-07', yCnt: 220, yMiles: 16000000, ySettle: 140000000, yRev: 90000000 }, 
                 vouchers: [ { name: '10만원 권', cnt: 22 }, { name: '30만원 권', cnt: 50 }, { name: '50만원 권', cnt: 70 }, { name: '100만원 권', cnt: 143 } ], 
                 regions: [ { name: '국내', cnt: 170 }, { name: '일본', cnt: 35 }, { name: '유럽', cnt: 30 }, { name: '중국', cnt: 18 }, { name: '미주', cnt: 15 }, { name: '동남아', cnt: 15 }, { name: '남태평양', cnt: 2 }, { name: '크루즈', cnt: 0 } ], 
                 crossTab: [[15, 32, 49, 74], [4, 8, 10, 13], [0, 5, 5, 20], [2, 2, 3, 11], [0, 1, 1, 13], [1, 2, 2, 10], [0, 0, 0, 2], [0, 0, 0, 0]], 
+                typeCrossTab: [
+                    { type: 'HOTEL (호캉스)', counts: [16, 35, 50, 59] },
+                    { type: 'PKG (패키지)', counts: [6, 15, 20, 84] }
+                ],
                 discount: [], 
                 pkgHtl: { htl: { cnt: 160, miles: 9200000 }, pkg: { cnt: 125, miles: 10900000 } }, 
                 pkgHtlRegion: [ { r: '국내', htlC: 150, htlM: 8600000, pkgC: 20, pkgM: 1200000 }, { r: '일본', htlC: 8, htlM: 400000, pkgC: 27, pkgM: 2500000 }, { r: '중국', htlC: 2, htlM: 200000, pkgC: 16, pkgM: 1400000 }, { r: '유럽', htlC: 0, htlM: 0, pkgC: 30, pkgM: 3100000 }, { r: '미주', htlC: 0, htlM: 0, pkgC: 15, pkgM: 1400000 }, { r: '동남아', htlC: 0, htlM: 0, pkgC: 15, pkgM: 1100000 }, { r: '남태평양', htlC: 0, htlM: 0, pkgC: 2, pkgM: 200000 }, { r: '크루즈', htlC: 0, htlM: 0, pkgC: 0, pkgM: 0 } ], 
@@ -243,7 +321,7 @@
             }
         };
 
-        // 2026년 1월 ~ 10월 월별 추이 데이터
+        // 2026년 1월 ~ 11월 월별 추이 데이터
         const yearlyTrendData = [
             { ym: '26년 1월', cnt: 360, settle: 216.6 },
             { ym: '26년 2월', cnt: 408, settle: 290.9 },
@@ -254,7 +332,8 @@
             { ym: '26년 7월', cnt: 285, settle: 186.3 },
             { ym: '26년 8월', cnt: 274, settle: 172.5 },
             { ym: '26년 9월', cnt: 330, settle: 211.0 },
-            { ym: '26년 10월', cnt: 346, settle: 197.1 }
+            { ym: '26년 10월', cnt: 346, settle: 197.1 },
+            { ym: '26년 11월', cnt: 200, settle: 121.7 }
         ];
 
         let trendChartObj = null;
@@ -274,8 +353,16 @@
 
         function renderDashboard() {
             const ym = document.getElementById('monthSelect').value;
-            const data = monthlyDB[ym] || monthlyDB['2026-10'];
+            const data = monthlyDB[ym] || monthlyDB['2026-11'];
             const s = data.summary;
+
+            // 제도 변경 배너 표출 여부 (2026-11부터 표출)
+            const policyBanner = document.getElementById('policyNoticeBanner');
+            if (ym >= '2026-11') {
+                policyBanner.classList.remove('hidden');
+            } else {
+                policyBanner.classList.add('hidden');
+            }
 
             // 전월비 / 전년비 증감률
             const momCnt = ((s.cnt - s.pCnt) / s.pCnt) * 100;
@@ -353,31 +440,164 @@
 
             // 2. 권종별
             document.getElementById('voucherBody').innerHTML = data.vouchers.map(v => `
-                <tr><td>${v.name}</td><td class="num-col font-bold">${fmt(v.cnt)}</td><td class="num-col">${((v.cnt/s.cnt)*100).toFixed(1)}%</td></tr>
+                <tr class="${v.name.includes('200만원') ? 'bg-blue-50/50 font-semibold text-blue-900' : ''}">
+                    <td>${v.name}</td>
+                    <td class="num-col font-bold">${fmt(v.cnt)}</td>
+                    <td class="num-col">${((v.cnt/s.cnt)*100).toFixed(1)}%</td>
+                </tr>
             `).join('');
+
+            // 권종별 표 하단 주석 동적 표출
+            const vNote = document.getElementById('voucherNote');
+            if (data.voucherNote) {
+                vNote.textContent = data.voucherNote;
+                vNote.classList.remove('hidden');
+            } else {
+                vNote.classList.add('hidden');
+            }
 
             // 지역별
             document.getElementById('regionBody').innerHTML = data.regions.map(r => `
                 <tr><td>${r.name}</td><td class="num-col font-bold">${fmt(r.cnt)}</td><td class="num-col">${((r.cnt/s.cnt)*100).toFixed(1)}%</td></tr>
             `).join('');
 
-            // 크로스탭
+            // 3) 지역별 × 권종별 크로스탭
             const rNames = ['국내', '일본', '유럽', '중국', '미주', '동남아', '남태평양', '크루즈'];
-            document.getElementById('crossTabTable').innerHTML = `
-                <thead><tr><th>지역 \\ 권종</th><th>10만원 권</th><th>30만원 권</th><th>50만원 권</th><th>100만원 권</th><th>합계</th></tr></thead>
-                <tbody>
-                    ${data.crossTab.map((row, i) => `
-                        <tr><td>${rNames[i]}</td><td class="num-col">${row[0]}</td><td class="num-col">${row[1]}</td><td class="num-col">${row[2]}</td><td class="num-col">${row[3]}</td><td class="num-col font-bold">${row[0]+row[1]+row[2]+row[3]}</td></tr>
-                    `).join('')}
-                    <tr class="bg-slate-50 font-bold">
-                        <td>합계</td>
-                        <td class="num-col">${data.vouchers[0].cnt}</td><td class="num-col">${data.vouchers[1].cnt}</td><td class="num-col">${data.vouchers[2].cnt}</td><td class="num-col">${data.vouchers[3].cnt}</td>
-                        <td class="num-col text-blue-600">${s.cnt}</td>
-                    </tr>
-                </tbody>
-            `;
+            if (data.has200) {
+                document.getElementById('crossTabTable').innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>지역 \\ 권종</th>
+                            <th>10만원 권</th>
+                            <th>30만원 권</th>
+                            <th>50만원 권</th>
+                            <th>100만원 권</th>
+                            <th class="bg-blue-50 text-blue-900">200만원 권</th>
+                            <th>합계</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.crossTab.map((row, i) => `
+                            <tr>
+                                <td>${rNames[i]}</td>
+                                <td class="num-col">${row[0]}</td>
+                                <td class="num-col">${row[1]}</td>
+                                <td class="num-col">${row[2]}</td>
+                                <td class="num-col">${row[3]}</td>
+                                <td class="num-col bg-blue-50/30 font-semibold text-blue-800">${row[4]}</td>
+                                <td class="num-col font-bold">${row[0]+row[1]+row[2]+row[3]+row[4]}</td>
+                            </tr>
+                        `).join('')}
+                        <tr class="bg-slate-50 font-bold">
+                            <td>합계</td>
+                            <td class="num-col">${data.vouchers[0].cnt}</td>
+                            <td class="num-col">${data.vouchers[1].cnt}</td>
+                            <td class="num-col">${data.vouchers[2].cnt}</td>
+                            <td class="num-col">${data.vouchers[3].cnt}</td>
+                            <td class="num-col text-blue-700">${data.vouchers[4].cnt}</td>
+                            <td class="num-col text-blue-600">${s.cnt}</td>
+                        </tr>
+                    </tbody>
+                `;
+            } else {
+                document.getElementById('crossTabTable').innerHTML = `
+                    <thead><tr><th>지역 \\ 권종</th><th>10만원 권</th><th>30만원 권</th><th>50만원 권</th><th>100만원 권</th><th>합계</th></tr></thead>
+                    <tbody>
+                        ${data.crossTab.map((row, i) => `
+                            <tr><td>${rNames[i]}</td><td class="num-col">${row[0]}</td><td class="num-col">${row[1]}</td><td class="num-col">${row[2]}</td><td class="num-col">${row[3]}</td><td class="num-col font-bold">${row[0]+row[1]+row[2]+row[3]}</td></tr>
+                        `).join('')}
+                        <tr class="bg-slate-50 font-bold">
+                            <td>합계</td>
+                            <td class="num-col">${data.vouchers[0].cnt}</td><td class="num-col">${data.vouchers[1].cnt}</td><td class="num-col">${data.vouchers[2].cnt}</td><td class="num-col">${data.vouchers[3].cnt}</td>
+                            <td class="num-col text-blue-600">${s.cnt}</td>
+                        </tr>
+                    </tbody>
+                `;
+            }
 
-            // 프로모션 할인표 동적 표출
+            // 4) 구분별 × 권종별 크로스탭
+            if (data.typeCrossTab && data.typeCrossTab.length > 0) {
+                if (data.has200) {
+                    document.getElementById('typeVoucherCrossTable').innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>구분 \\ 권종</th>
+                                <th>10만원 권</th>
+                                <th>30만원 권</th>
+                                <th>50만원 권</th>
+                                <th>100만원 권</th>
+                                <th class="bg-blue-50 text-blue-900">200만원 권</th>
+                                <th>합계</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.typeCrossTab.map(item => {
+                                const c = item.counts;
+                                const rowSum = c.reduce((a, b) => a + b, 0);
+                                return `
+                                    <tr>
+                                        <td class="font-semibold text-slate-800">${item.type}</td>
+                                        <td class="num-col">${c[0]}</td>
+                                        <td class="num-col">${c[1]}</td>
+                                        <td class="num-col">${c[2]}</td>
+                                        <td class="num-col">${c[3]}</td>
+                                        <td class="num-col bg-blue-50/30 font-semibold text-blue-800">${c[4]}</td>
+                                        <td class="num-col font-bold">${rowSum}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            <tr class="bg-slate-50 font-bold">
+                                <td>합계</td>
+                                <td class="num-col">${data.vouchers[0].cnt}</td>
+                                <td class="num-col">${data.vouchers[1].cnt}</td>
+                                <td class="num-col">${data.vouchers[2].cnt}</td>
+                                <td class="num-col">${data.vouchers[3].cnt}</td>
+                                <td class="num-col text-blue-700">${data.vouchers[4].cnt}</td>
+                                <td class="num-col text-blue-600">${s.cnt}</td>
+                            </tr>
+                        </tbody>
+                    `;
+                } else {
+                    document.getElementById('typeVoucherCrossTable').innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>구분 \\ 권종</th>
+                                <th>10만원 권</th>
+                                <th>30만원 권</th>
+                                <th>50만원 권</th>
+                                <th>100만원 권</th>
+                                <th>합계</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.typeCrossTab.map(item => {
+                                const c = item.counts;
+                                const rowSum = c.reduce((a, b) => a + b, 0);
+                                return `
+                                    <tr>
+                                        <td class="font-semibold text-slate-800">${item.type}</td>
+                                        <td class="num-col">${c[0]}</td>
+                                        <td class="num-col">${c[1]}</td>
+                                        <td class="num-col">${c[2]}</td>
+                                        <td class="num-col">${c[3]}</td>
+                                        <td class="num-col font-bold">${rowSum}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            <tr class="bg-slate-50 font-bold">
+                                <td>합계</td>
+                                <td class="num-col">${data.vouchers[0].cnt}</td>
+                                <td class="num-col">${data.vouchers[1].cnt}</td>
+                                <td class="num-col">${data.vouchers[2].cnt}</td>
+                                <td class="num-col">${data.vouchers[3].cnt}</td>
+                                <td class="num-col text-blue-600">${s.cnt}</td>
+                            </tr>
+                        </tbody>
+                    `;
+                }
+            }
+
+            // 5) 프로모션 할인표 동적 표출
             const discSec = document.getElementById('discountSection');
             if (data.discount && data.discount.length > 0) {
                 discSec.classList.remove('hidden');
@@ -414,7 +634,7 @@
                 `;
             }
 
-            // 4. 각 팀별 바우처 사용 실적 (노란색 배경 제거 및 정확한 상품유형 표기)
+            // 4. 각 팀별 바우처 사용 실적
             document.getElementById('teamTableBody').innerHTML = data.teams.map(t => `
                 <tr>
                     <td class="font-semibold text-slate-800">${t.name}</td>
